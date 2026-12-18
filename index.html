@@ -619,6 +619,7 @@ body.in-lesson .main::after{display:none}
 </div>
 <script>
 window.onerror = function (msg, src, line, col, err) {
+  if (!line || /^Script error\.?$/i.test(String(msg)) || (src && src.split('#')[0] !== location.href.split('#')[0])) return;
   try {
     var m = document.getElementById("main");
     var box = document.createElement("div");

@@ -1,6 +1,6 @@
 // RAVA English — offline support.
 // Online: always loads the newest version. Offline: uses the last saved copy.
-const CACHE = "rava-english-20261218131759";
+const CACHE = "rava-english-20261218133050";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
