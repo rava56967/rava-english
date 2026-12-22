@@ -542,6 +542,8 @@ bdi.en{display:inline;font-weight:inherit}
 .fbk textarea{resize:none;line-height:1.6}
 .fbk-i{background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink)!important}
 .report{display:block;margin-top:8px;color:inherit;opacity:.75;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.say{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--edge)}
+.say:active{transform:translateY(3px);box-shadow:none}
 
 
 /* ===== RAVA English — phone & tablet layout (web version) ===== */
@@ -566,6 +568,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .stats{padding:0;flex:none;gap:6px}
   .stats div{padding:3px 10px;font-size:14px}
   .side .foot{display:none}
+  .say{order:3;margin:0;padding:4px 9px;font-size:13px;gap:4px;border-width:1px;box-shadow:0 2px 0 var(--edge)}
+  .brand small{display:none}
 
   /* bottom tab bar */
   .nav{position:fixed;bottom:0;left:0;right:0;z-index:60;flex-direction:row;gap:2px;
@@ -806,6 +810,7 @@ body.in-lesson .main::after{display:none}
       <button data-go="settings"><i>⚙️</i><span>الإعدادات</span></button>
       <button data-go="more" id="moreBtn"><i>☰</i><span>المزيد</span></button>
     </nav>
+    <button class="say" onclick="openFeedback()" aria-label="كلمنا: اقتراح أو مشكلة">💌 <span>كلمنا</span></button>
     <div class="foot">© 2026 RAVA tool</div>
   </aside>
   <main class="main" id="main"></main>
@@ -4824,6 +4829,7 @@ function home() {
   <div class="lvtabs" role="tablist" aria-label="المستويات">${COURSE.map(s => `<button role="tab" data-l="${s.id}" onclick="showLevel('${s.id}')">${s.id === "start" ? "البداية" : s.level}</button>`).join("")}</div>
   <div id="lvlist"></div>
   <button class="rowbtn" onclick="go('level')"><span class="r-i">🎯</span><span class="r-b"><b>اختبار تحديد المستوى</b><small>${(S.placements || []).length ? "آخر نتيجة: " + esc(S.placements[S.placements.length - 1].est) : "اعرف من وين تبدأ في 15 دقيقة"}</small></span><span class="r-e">‹</span></button>`;
+  main().insertAdjacentHTML("beforeend", feedbackRow());
   showLevel(HOME_LEVEL);
 }
 function nextCard(nk) {
@@ -5563,7 +5569,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 
 // Works offline after the first visit.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { }); });
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => { }); });
 }
 
 // ---------- backup ----------
