@@ -535,6 +535,13 @@ bdi.en{display:inline;font-weight:inherit}
 @media (min-width:761px){.sheet{align-items:center}.sheet-b{border-radius:24px}@keyframes up{from{transform:translateY(20px);opacity:0}}}
 .toast{z-index:95}
 
+/* suggestions */
+.fbk{text-align:start;max-height:92vh;overflow-y:auto}
+.fbk h2,.fbk small{text-align:center}
+.fbk .btn{width:100%;text-decoration:none}
+.fbk textarea{resize:none;line-height:1.6}
+.fbk-i{background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink)!important}
+.report{display:block;margin-top:8px;color:inherit;opacity:.75;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
 
 
 /* ===== RAVA English — phone & tablet layout (web version) ===== */
@@ -4550,6 +4557,12 @@ function answered(right, isMatch) {
   }
   document.querySelectorAll(".opt").forEach(b => b.disabled = true);
   isolateEnglish(f);
+  if (CONTACT && !L.placement) {
+    const b = document.createElement("button");
+    b.className = "link report"; b.textContent = "🚩 فيه غلط بالسؤال؟ بلّغنا";
+    const info = exerciseInfo(); b.onclick = () => openFeedback(2, info);
+    f.querySelector(".fb").appendChild(b);
+  }
 }
 // after a lesson: what was wrong, with the right answer
 function wrongList() {
@@ -4683,6 +4696,7 @@ function settingsScreen() {
     <select id="sStart" class="inp"><option value="zero" ${S.start === "zero" ? "selected" : ""}>من الصفر</option><option value="a1" ${S.start === "a1" ? "selected" : ""}>من A1</option><option value="a2" ${S.start === "a2" ? "selected" : ""}>من A2</option><option value="b1" ${S.start === "b1" ? "selected" : ""}>من B1</option><option value="b2" ${S.start === "b2" ? "selected" : ""}>من B2</option></select>
     <div class="actions left"><button class="btn danger" onclick="resetAll()">🗑️ امسح كل التقدم</button></div>
   </div>
+  <div class="set">${feedbackRow()}</div>
   ${backupCard()}
   <div class="card about"><b>RAVA English</b> · الإصدار 3.0<br><span class="muted small">الصوت: Kokoro · Heart و Michael · نسخة الجوال</span><br><span class="muted">© 2026 RAVA tool. جميع الحقوق محفوظة.</span></div>`;
   document.querySelectorAll(".gob[data-g]").forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); document.querySelectorAll(".gob[data-g]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); });
@@ -4861,7 +4875,8 @@ function moreScreen() {
     ${row("level", "📊", "مستواي", "اختبار المستوى وبنك الأسئلة")}
     ${row("dict", "📒", "القاموس", `${ALL_WORDS.length} كلمة، و${S.saved.length ? S.saved.length + " محفوظة عندك" : "تقدر تحفظ اللي يصعب عليك"}`)}
     ${row("settings", "⚙️", "الإعدادات", "الصوت والهدف اليومي والنسخة الاحتياطية")}
-    ${row("help", "❔", "طريقة الاستخدام", "شرح سريع لكل شي")}`;
+    ${row("help", "❔", "طريقة الاستخدام", "شرح سريع لكل شي")}
+    ${feedbackRow()}`;
 }
 
 // ---------- saved words ----------
@@ -4926,6 +4941,57 @@ function askSheet({ title, text, yes, no, danger }) {
     document.body.appendChild(d);
     d.querySelector("[data-r='']").focus();
   });
+}
+
+// ---------- suggestions and mistakes: written here, sent from the person's own mail app ----------
+const CONTACT = "rava.english@proton.me";      // our email. While it is empty, nothing about suggestions is shown.
+const FEEDBACK = [["💡", "اقتراح"], ["🐞", "مشكلة"], ["🔤", "غلط في ترجمة أو سؤال"]];
+function feedbackRow() {
+  return CONTACT ? `<button class="rowbtn" onclick="openFeedback()"><span class="r-i">💌</span><span class="r-b"><b>اقتراح أو مشكلة؟ كلمنا</b><small>توصلنا رسالتك على الإيميل ونقراها</small></span><span class="r-e">‹</span></button>` : "";
+}
+// the question on the screen, so a reported mistake can be found
+function exerciseInfo() {
+  if (!CUR || !L) return "";
+  const text = CUR.q || CUR.line || CUR.sayText || (CUR.answers || CUR.opts || [CUR.answer || ""])[0];
+  const key = CUR.from || L.key; let name = L.title; try { name = lessonTitle(key)[0]; } catch (e) { }
+  return `الدرس: ${name} (${key})\nالسؤال: ${text}\nالجواب: ${rightAnswerText(CUR)}${CUR.ar ? "\nالترجمة: " + CUR.ar : ""}`;
+}
+function openFeedback(kind, info) {
+  if (!CONTACT) return;
+  if (SHEET) SHEET(false);
+  let k = kind || 0;
+  const back = document.activeElement, d = document.createElement("div");
+  d.className = "sheet";
+  d.innerHTML = `<div class="sheet-b fbk" role="dialog" aria-modal="true" aria-label="كلمنا"><h2>${info ? "وش الغلط؟" : "كلمنا"}</h2>
+    ${info ? `<p class="fbk-i">${info.split("\n").map(l => { const i = l.indexOf(": ") + 2; return esc(l.slice(0, i)) + `<bdi>${esc(l.slice(i))}</bdi>`; }).join("<br>")}</p>` : `<div class="goals">${FEEDBACK.map((f, i) => `<button class="whob gob ${i === k ? "on" : ""}" data-k="${i}"><span class="who-i">${f[0]}</span><small>${f[1]}</small></button>`).join("")}</div>`}
+    <textarea id="fbkT" class="inp" rows="4" maxlength="500" aria-label="رسالتك" placeholder="${info ? "مثلًا: الترجمة الصح كذا" : "اكتب اللي في خاطرك"}"></textarea>
+    <a class="btn primary lg" id="fbkS" role="button">افتح الإيميل وأرسلها</a>
+    <button class="btn ghost" id="fbkC">انسخ الرسالة</button>
+    <small class="muted">بيفتح تطبيق الإيميل عندك والرسالة جاهزة، واضغط إرسال. أو انسخها وأرسلها إلى <bdi dir="ltr">${esc(CONTACT)}</bdi></small>
+    <button class="btn ghost" id="fbkX">إغلاق</button></div>`;
+  const box = () => $("#fbkT").value.trim();
+  const body = () => `${box()}\n\n----\n${info ? info + "\n" : ""}النسخة: ${VOICE.native ? "ويندوز" : "الجوال"} · الصوت: ${PEOPLE[S.who].name}`;
+  const need = () => { if (box()) return true; $("#fbkT").focus(); toast("اكتب رسالتك أول"); return false; };
+  const copy = async () => {
+    const t = "إلى: " + CONTACT + "\n" + body();
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const a = document.createElement("textarea"); a.value = t; d.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+    toast("انسخت الرسالة ومعها الإيميل. الصقها وأرسلها لنا");
+  };
+  SHEET = () => { SHEET = null; d.remove(); if (back && back.isConnected) back.focus(); };
+  d.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") SHEET(); };
+  d.onclick = e => { if (e.target === d && !box()) SHEET(); };
+  document.body.appendChild(d);
+  d.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { k = +b.dataset.k; d.querySelectorAll("[data-k]").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#fbkS").onclick = e => {
+    if (!need()) return e.preventDefault();
+    if (VOICE.native) { e.preventDefault(); return copy(); }       // the Windows app does not open other programs
+    e.currentTarget.href = "mailto:" + CONTACT + "?subject=" + encodeURIComponent("RAVA English: " + FEEDBACK[k][1]) + "&body=" + encodeURIComponent(body());
+  };
+  if (VOICE.native) $("#fbkS").remove();
+  $("#fbkC").onclick = () => { if (need()) copy(); };
+  $("#fbkX").onclick = () => SHEET();
+  $("#fbkT").focus();
 }
 
 // ---------- phone "back" button: goes one step back inside the app ----------
